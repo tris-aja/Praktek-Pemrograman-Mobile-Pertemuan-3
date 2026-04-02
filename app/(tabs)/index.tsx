@@ -1,98 +1,246 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View, ScrollView, Image, TouchableOpacity, Dimensions, StatusBar } from 'react-native';
+// Pastikan impor ikon ini benar
+import { Feather, Ionicons } from '@expo/vector-icons';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const { width } = Dimensions.get('window');
+const CARD_WIDTH = (width - 40) / 2;
 
+const productData = [
+  { 
+    id: 1, 
+    name: 'Mechanical Keyboard RGB', 
+    category: 'Keyboards',
+    price: 1250000, 
+    originalPrice: 1500000,
+    discount: 'OFF 15%', 
+    image: 'https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=500&auto=format&fit=crop',
+  },
+  { 
+    id: 2, 
+    name: 'Wireless Gaming Mouse', 
+    category: 'Peripherals',
+    price: 750000, 
+    originalPrice: 750000,
+    discount: null, 
+    image: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?q=80&w=500&auto=format&fit=crop',
+  },
+  { 
+    id: 3, 
+    name: 'Pro Gaming Headset', 
+    category: 'Audio',
+    price: 2100000, 
+    originalPrice: 2500000,
+    discount: 'OFF 20%', 
+    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=500&auto=format&fit=crop',
+  },
+  { 
+    id: 4, 
+    name: 'Ultra Wide Monitor 34"', 
+    category: 'Display',
+    price: 5400000, 
+    originalPrice: 5400000,
+    discount: null, 
+    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?q=80&w=500&auto=format&fit=crop',
+  },
+];
+
+// Pindahkan ProductCard ke luar atau biarkan seperti ini, tapi pastikan variabel 'styles' sudah terbaca
+const ProductCard = ({ product }: { product: any }) => {
+  const isDiscounted = product.discount !== null;
+
+  return (
+    <View style={styles.cardContainer}>
+      {isDiscounted && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{product.discount}</Text>
+        </View>
+      )}
+
+      <View style={styles.imageWrapper}>
+        <Image 
+          source={{ uri: product.image }} 
+          style={styles.cardImage}
+          resizeMode="cover"
+        />
+      </View>
+
+      <View style={styles.cardInfo}>
+        <Text style={styles.categoryText}>{product.category}</Text>
+        <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
+        
+        <View style={styles.priceRow}>
+          <Text style={styles.currentPrice}>Rp{product.price / 1000}k</Text>
+          {isDiscounted && (
+            <Text style={styles.oldPrice}>Rp{product.originalPrice / 1000}k</Text>
+          )}
+        </View>
+      </View>
+
+      <TouchableOpacity style={styles.addButton}>
+        <Feather name="plus" size={18} color="white" />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+// Ubah nama fungsi menjadi 'HomeScreen' atau 'Index' jika menggunakan Expo Router
 export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.mainContainer}>
+      <StatusBar barStyle="light-content" />
+      
+      <View style={styles.header}>
+        <View style={styles.navIcons}>
+          <Feather name="menu" size={24} color="white" />
+          <Ionicons name="cart-outline" size={26} color="white" />
+        </View>
+        <Text style={styles.headerTitle}>TechGears Store</Text>
+        <Text style={styles.headerSubtitle}>Upgrade your setup today</Text>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.sectionTitle}>Featured Products</Text>
+        
+        <View style={styles.grid}>
+          <View style={styles.row}>
+            <ProductCard product={productData[0]} />
+            <ProductCard product={productData[1]} />
+          </View>
+          <View style={styles.row}>
+            <ProductCard product={productData[2]} />
+            <ProductCard product={productData[3]} />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  mainContainer: {
+    flex: 1,
+    backgroundColor: '#0F1115',
+  },
+  header: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    paddingTop: 50,
+    paddingBottom: 25,
+    backgroundColor: '#1A1D23',
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+  },
+  navIcons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '90%',
+    position: 'absolute',
+    top: 50,
+  },
+  headerTitle: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 1,
+  },
+  headerSubtitle: {
+    color: '#6C727F',
+    marginTop: 5,
+    fontSize: 14,
+  },
+  scrollContent: {
+    padding: 20,
+  },
+  sectionTitle: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 20,
+  },
+  grid: {
+    flexDirection: 'column',
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+  cardContainer: {
+    backgroundColor: '#1A1D23',
+    width: CARD_WIDTH,
+    borderRadius: 20,
+    padding: 10,
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: '#2A2E37',
+  },
+  imageWrapper: {
+    width: '100%',
+    height: 120,
+    borderRadius: 15,
+    overflow: 'hidden',
+    backgroundColor: '#2A2E37',
+  },
+  cardImage: {
+    width: '100%',
+    height: '100%',
+  },
+  badge: {
+    position: 'absolute',
+    top: 15,
+    right: 15,
+    backgroundColor: '#E74C3C',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    zIndex: 2,
+  },
+  badgeText: {
+    color: 'white',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  cardInfo: {
+    marginTop: 12,
+  },
+  categoryText: {
+    color: '#3498DB',
+    fontSize: 10,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+  productName: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    marginTop: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  currentPrice: {
+    color: 'white',
+    fontSize: 15,
+    fontWeight: '700',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  oldPrice: {
+    color: '#6C727F',
+    fontSize: 11,
+    textDecorationLine: 'line-through',
+    marginLeft: 6,
+  },
+  addButton: {
     position: 'absolute',
-  },
+    bottom: 12,
+    right: 12,
+    backgroundColor: '#3498DB',
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
 });
